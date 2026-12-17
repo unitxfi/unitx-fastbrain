@@ -1,0 +1,1635 @@
+{
+  "catalog_version": "2.0.0",
+  "pack_name": "Strategy Pack v2",
+  "license": "MIT",
+  "repo": "https://github.com/unitxfi/unitx-fastbrain/tree/main/strategies",
+  "pr_contribution_guide": "Submit a PR adding strategies/<slug>.py + catalog entry with PARAMS_SCHEMA, BEHAVIOR_SUMMARY & your `author_builder_code` to earn real USDC protocol Builder fee share. Automated CI enforces L1 AST + L2 Toxic Fuzz + L3 >=15bps + 20-crash torture bench + canonical AST dedup.",
+  "categories": [
+    {
+      "id": "YIELD_ARBITRAGE",
+      "name_en": "Yield & Arbitrage",
+      "name_zh": "稳健生息与套利",
+      "count": 5
+    },
+    {
+      "id": "SHIELD_DIP_SNIPER",
+      "name_en": "Crash Shields & Dip Snipers",
+      "name_zh": "低吸与防爆护盾",
+      "count": 5
+    },
+    {
+      "id": "TREND_MOMENTUM",
+      "name_en": "Trend, Momentum & On-Chain Equities",
+      "name_zh": "趋势动量与链上美股",
+      "count": 5
+    },
+    {
+      "id": "EVENT_PREDICTION",
+      "name_en": "Events, Macro & Prediction Markets",
+      "name_zh": "事件与预测市场",
+      "count": 5
+    }
+  ],
+  "supported_tiers": [
+    {
+      "tier": "OPEN_MIT",
+      "status": "LIVE",
+      "description": "Fully open-source auditable Python `on_tick(ctx)` templates verified by L1/L2/L3 + canonical AST dedup."
+    }
+  ],
+  "strategies": [
+    {
+      "strategy_id": "00_unified_wbeth_bnsol_dual_yield",
+      "file": "00_unified_wbeth_bnsol_dual_yield.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "YIELD_ARBITRAGE",
+      "name_en": "#1 Unified Account Dual-Yield (WBETH/BNSOL + 1x Perp Short)",
+      "name_zh": "#1 统一账户双吃（WBETH/BNSOL 质押息 + 同账户 1x 永续空单）",
+      "summary_en": "Hold WBETH/BNSOL staking collateral inside a unified account while maintaining a zero-liquidation 1x perp short to stack staking APY + funding carry.",
+      "summary_zh": "大户与资管头号母本：在统一账户内持仓 WBETH/BNSOL 吃质押息，同时同账户 1x 永续空单吃资金费率，零跨所挪钱、零爆仓风险。",
+      "symbols": [
+        "ETH",
+        "SOL",
+        "WBETH",
+        "BNSOL"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.0,
+      "hard_stop_pct_default": 2.0,
+      "params_schema": [
+        {
+          "key": "min_combined_apy_pct",
+          "label_zh": "最低开仓综合年化 (%)",
+          "label_en": "Min Combined APY (%)",
+          "type": "float",
+          "min": 4.0,
+          "max": 30.0,
+          "step": 0.5,
+          "default": 8.0,
+          "unit": "%",
+          "desc_zh": "质押年化叠加永续资金费率高于此值才建立 1x 对冲空单",
+          "desc_en": "Open 1x short hedge only when staking + funding APY exceeds this floor"
+        },
+        {
+          "key": "exit_funding_pct",
+          "label_zh": "负费率退出阈值 (%)",
+          "label_en": "Negative Funding Exit (%)",
+          "type": "float",
+          "min": -30.0,
+          "max": -2.0,
+          "step": 1.0,
+          "default": -15.0,
+          "unit": "%",
+          "desc_zh": "永续年化资金费率跌破该值时自动平仓退出，避免倒贴费率",
+          "desc_en": "Close hedge automatically if perp funding falls below this level"
+        },
+        {
+          "key": "allocation_pct",
+          "label_zh": "单币对冲仓位占比 (%)",
+          "label_en": "Per-Coin Allocation (%)",
+          "type": "float",
+          "min": 10.0,
+          "max": 45.0,
+          "step": 5.0,
+          "default": 25.0,
+          "unit": "%",
+          "desc_zh": "每次建仓使用的账户净值比例（严格 1x 零爆仓杠杆）",
+          "desc_en": "Equity fraction deployed per 1x delta-neutral leg"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "原生硬止损 (%)",
+          "label_en": "Hard Stop (%)",
+          "type": "float",
+          "min": 1.0,
+          "max": 4.0,
+          "step": 0.2,
+          "default": 2.0,
+          "unit": "%",
+          "desc_zh": "极端逼空行情下的交易所底层硬止损距离",
+          "desc_en": "Exchange-native hard stop distance against extreme squeezes"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "当 ETH/SOL 质押收益叠加永续正向资金费率达到设定年化且风控绿灯时，建立 1x 空单吃息。",
+          "stop_loss": "开仓即挂 2.0% 交易所原生硬止损；若资金费率深度转负或单日回撤触发红线则立刻平仓。",
+          "profit_lock": "浮盈达到 +0.8% 自动把止损推进至保本位，稳步锁定套息收益。"
+        },
+        "en": {
+          "entry": "Opens a 1x perp short on ETH/SOL when staking + positive funding APY clears threshold under green risk light.",
+          "stop_loss": "Attaches native 2.0% hard stop immediately; exits if funding turns deeply negative or daily drawdown caps hit.",
+          "profit_lock": "Ratchets stop to breakeven once unrealized PnL reaches +0.8%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:c085635e25fe381954f4a8e5d728f05058bc47964c0b8ee6d511e34fa221765e",
+      "canonical_ast_sha256": "ast:a74a139ba88c1f3f55207573248d1d6c44fac48f2fd91b3563fecf6319a4c8c5"
+    },
+    {
+      "strategy_id": "03_aave_depeg_evacuator",
+      "file": "03_aave_depeg_evacuator.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "YIELD_ARBITRAGE",
+      "name_en": "Stablecoin Idle-Yield Router & Aave/Morpho Depeg Evacuator",
+      "name_zh": "稳定币闲钱生息轮动 + DeFi 脱锚撤离护盾",
+      "summary_en": "Rotates idle USDC between Aave V3 and Morpho when net APY spread pays back gas, and fires instant DEFI_ESCAPE + 1x ETH hedge on borrow spike or depeg.",
+      "summary_zh": "平时在白名单 Aave/Morpho 之间按回本天数自动吃息轮动，遇利率飙升或稳定币脱锚 1 秒撤离并对冲。",
+      "symbols": [
+        "USDC",
+        "ETH"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "max_borrow_apy_pct",
+          "label_zh": "借贷利率警报线 (%)",
+          "label_en": "Max Borrow APY Alert (%)",
+          "type": "float",
+          "min": 15.0,
+          "max": 80.0,
+          "step": 5.0,
+          "default": 30.0,
+          "unit": "%",
+          "desc_zh": "池子借贷年化飙升超过此值时判定流动性枯竭并触发撤离",
+          "desc_en": "Trigger DeFi escape when borrow APY surges past this liquidity-crunch line"
+        },
+        {
+          "key": "min_health_factor",
+          "label_zh": "最低健康因子红线",
+          "label_en": "Min Health Factor",
+          "type": "float",
+          "min": 1.15,
+          "max": 2.0,
+          "step": 0.05,
+          "default": 1.35,
+          "unit": "HF",
+          "desc_zh": "借贷健康因子跌破此值时立刻撤离并建立 1x 对冲",
+          "desc_en": "Evacuate and hedge if lending health factor drops below this floor"
+        },
+        {
+          "key": "max_depeg_bps",
+          "label_zh": "稳定币脱锚容忍上限 (bps)",
+          "label_en": "Max Stablecoin Depeg (bps)",
+          "type": "int",
+          "min": 30,
+          "max": 300,
+          "step": 10,
+          "default": 80,
+          "unit": "bps",
+          "desc_zh": "USDC 等稳定币偏离 1 美元超过该基点时自动避险撤离",
+          "desc_en": "Escape immediately when stablecoin peg deviates beyond this basis-point bound"
+        },
+        {
+          "key": "min_rotate_spread_pct",
+          "label_zh": "跨池轮动最小利差 (%)",
+          "label_en": "Min Pool Rotate Spread (%)",
+          "type": "float",
+          "min": 1.0,
+          "max": 8.0,
+          "step": 0.5,
+          "default": 2.5,
+          "unit": "%",
+          "desc_zh": "Aave 与 Morpho 存款利差超过此值且回本天数达标才自动切换",
+          "desc_en": "Rotate idle USDC between Aave and Morpho only when APY spread beats this hurdle"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "平时将闲置稳定币在白名单 Aave/Morpho 之间按净利差自动轮动吃息。",
+          "stop_loss": "一旦监测到借贷利率飙升、健康因子逼近红线或 USDC 脱锚，1 秒触发链上撤离并挂 1x 永续对冲。",
+          "profit_lock": "轮动前严格用回本天数公式核算 Gas 成本，避免无效频繁切换磨损收益。"
+        },
+        "en": {
+          "entry": "Rotates idle stablecoins between whitelisted Aave V3 and Morpho pools when net APY spread pays back gas.",
+          "stop_loss": "Fires immediate DEFI_ESCAPE plus 1x ETH perp hedge upon borrow spike, low health factor, or USDC depeg.",
+          "profit_lock": "Enforces gas-breakeven gating so treasury yield is never churned by micro-rotations."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:b9b793bfdad5fc0d1e1366dc90fab6fdb5fad52c695ad8c5918784b42db01d57",
+      "canonical_ast_sha256": "ast:444c995dea0b9477a800145aaa3739b5e2a3586192ba3f50036a10cbb8f02572"
+    },
+    {
+      "strategy_id": "04_pendle_hl_delta_neutral",
+      "file": "04_pendle_hl_delta_neutral.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "YIELD_ARBITRAGE",
+      "name_en": "Delta-Neutral DeFi + Perp Net Alpha Harvester",
+      "name_zh": "Delta 中性 DeFi + 永续吃息对冲母本",
+      "summary_en": "Computes risk-adjusted net APY (DeFi yield + short funding - tail drag - gas) and maintains a 1x perp hedge only while net alpha beats hurdle.",
+      "summary_zh": "主流 DeFi 生息头寸配合 1x 永续空单对冲方向性风险，实时扣除尾险与 Gas，稳吃真实净年化。",
+      "symbols": [
+        "ETH",
+        "BTC"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 2.0,
+      "params_schema": [
+        {
+          "key": "min_net_apy_pct",
+          "label_zh": "最低净年化开仓线 (%)",
+          "label_en": "Min Risk-Adjusted Net APY (%)",
+          "type": "float",
+          "min": 5.0,
+          "max": 35.0,
+          "step": 1.0,
+          "default": 12.0,
+          "unit": "%",
+          "desc_zh": "扣除尾险损耗与再平衡 Gas 后的真实净年化达到此值才开空单对冲",
+          "desc_en": "Enter 1x short hedge only when net APY after tail drag & gas beats this hurdle"
+        },
+        {
+          "key": "exit_net_apy_pct",
+          "label_zh": "利差压缩退出线 (%)",
+          "label_en": "Compression Exit Net APY (%)",
+          "type": "float",
+          "min": -5.0,
+          "max": 6.0,
+          "step": 0.5,
+          "default": 2.0,
+          "unit": "%",
+          "desc_zh": "真实净年化跌破此值时自动平掉空单对冲，释放保证金",
+          "desc_en": "Close perp short hedge when net APY compresses below this floor"
+        },
+        {
+          "key": "tail_drag_weight",
+          "label_zh": "尾险扣减权重",
+          "label_en": "Tail-Drag Haircut Multiplier",
+          "type": "float",
+          "min": 0.1,
+          "max": 0.8,
+          "step": 0.05,
+          "default": 0.35,
+          "unit": "x",
+          "desc_zh": "按 Phi-GDI P05 极端风险扣除年化安全边际的保守系数",
+          "desc_en": "Conservative multiplier converting P05 tail risk into annualized drag"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "实时核算 Pendle/DeFi 收益叠加空单资金费率并扣除尾险与 Gas，净年化达标且绿灯时建 1x 空单对冲。",
+          "stop_loss": "挂 2.0% 交易所原生硬止损，防止极端单边逼空击穿对冲腿。",
+          "profit_lock": "当市场资金费率倒挂导致真实净年化低于 2% 时，自动平仓退出保住已赚利差。"
+        },
+        "en": {
+          "entry": "Computes DeFi yield + perp funding minus tail drag & gas; hedges 1x short when net APY beats threshold.",
+          "stop_loss": "Protects the short hedge leg with a native 2.0% hard stop against violent squeezes.",
+          "profit_lock": "Unwinds cleanly whenever funding flips compress true net APY below 2.0%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:c05d5828305cae16867adc1df1c6607b965ea5c68a671e5267055c1363c858ac",
+      "canonical_ast_sha256": "ast:7746d1f490753b3f26608ad310ac9809dd8d8ad41912e0075ca7919b2060ed98"
+    },
+    {
+      "strategy_id": "06_funding_carry_harvester",
+      "file": "06_funding_carry_harvester.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "YIELD_ARBITRAGE",
+      "name_en": "Multi-Asset Positive Funding Carry Harvester",
+      "name_zh": "多币种正向资金费率正套收割机",
+      "summary_en": "Ranks liquid majors by net annualized funding carry minus orderbook spread drag and opens a 1x carry short on the top scorer.",
+      "summary_zh": "自动扫描 BTC/ETH/SOL/HYPE 正向资金费率排行，扣除盘口滑点后选出净年化最高品种 1x 稳健吃息。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.0,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "min_funding_ann_pct",
+          "label_zh": "开仓最低年化费率 (%)",
+          "label_en": "Min Entry Funding APY (%)",
+          "type": "float",
+          "min": 8.0,
+          "max": 60.0,
+          "step": 2.0,
+          "default": 18.0,
+          "unit": "%",
+          "desc_zh": "永续资金费率年化超过此门槛且足以覆盖 15bps 摩擦才建仓吃息",
+          "desc_en": "Minimum positive annualized funding rate required to open a carry short"
+        },
+        {
+          "key": "exit_funding_ann_pct",
+          "label_zh": "费率衰减退出线 (%)",
+          "label_en": "Carry Exit Floor (%)",
+          "type": "float",
+          "min": -10.0,
+          "max": 10.0,
+          "step": 1.0,
+          "default": 2.0,
+          "unit": "%",
+          "desc_zh": "资金费率回落至该阈值以下时主动平仓落袋",
+          "desc_en": "Close carry leg cleanly once annualized funding cools below this floor"
+        },
+        {
+          "key": "max_spread_bps",
+          "label_zh": "最大容忍盘口价差 (bps)",
+          "label_en": "Max Entry Spread (bps)",
+          "type": "float",
+          "min": 1.0,
+          "max": 15.0,
+          "step": 0.5,
+          "default": 6.0,
+          "unit": "bps",
+          "desc_zh": "盘口点差过宽时暂停进场，杜绝滑点吃掉利息",
+          "desc_en": "Skip entries when orderbook spread exceeds this friction budget"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "实时扫描 BTC/ETH/SOL/HYPE 资金费率排行，挑出扣除点差后年化最高且绿灯的品种建立 1x 空单收息。",
+          "stop_loss": "严格锁定 1x 杠杆并挂 1.8% 原生硬止损，Sensum 红灯或短期暴涨逼空时迅速防守。",
+          "profit_lock": "当目标币种资金费率衰减到退出线以下自动平仓，把已收资金费落袋为安。"
+        },
+        "en": {
+          "entry": "Ranks liquid majors by net positive funding APY minus spread drag and shorts the top asset at 1x.",
+          "stop_loss": "Hard-caps at 1x leverage with a 1.8% native stop; tightens immediately on squeeze or RED light.",
+          "profit_lock": "Unwinds automatically when funding cools below exit floor to preserve harvested carry."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:898ef4eb42a8b9e867899939beaaf6e450bdba034bc4a737242fc807f021a6b0",
+      "canonical_ast_sha256": "ast:27d7994b0c5f0146b681e02c30cc5058d1ea0cfe444c839fe8d1541f8bab49bb"
+    },
+    {
+      "strategy_id": "07_cross_venue_basis_arb",
+      "file": "07_cross_venue_basis_arb.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "YIELD_ARBITRAGE",
+      "name_en": "Cross-Venue Basis & Spread Mean-Reversion Arbitrage",
+      "name_zh": "跨所与期现基差偏离均值回归套利",
+      "summary_en": "Fades basis dislocations wide enough to clear 15bps round-trip friction plus spread, exiting cleanly on convergence.",
+      "summary_zh": "捕捉显著高于 15bps 真实摩擦的跨所/期现价差偏离，反向回归入场，价差收敛即平仓落袋。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.5,
+      "params_schema": [
+        {
+          "key": "entry_basis_bps",
+          "label_zh": "触发价差偏离阈值 (bps)",
+          "label_en": "Entry Basis Dislocation (bps)",
+          "type": "float",
+          "min": 25.0,
+          "max": 120.0,
+          "step": 5.0,
+          "default": 45.0,
+          "unit": "bps",
+          "desc_zh": "跨所或期现基差偏离必须显著超过 15bps 真实摩擦才反向回归入场",
+          "desc_en": "Minimum basis dislocation (well above 15bps friction) required to fade"
+        },
+        {
+          "key": "exit_basis_bps",
+          "label_zh": "价差收敛平仓线 (bps)",
+          "label_en": "Basis Convergence Exit (bps)",
+          "type": "float",
+          "min": 2.0,
+          "max": 25.0,
+          "step": 1.0,
+          "default": 8.0,
+          "unit": "bps",
+          "desc_zh": "价差回归到此基点以内时自动止盈离场",
+          "desc_en": "Take profit once basis mean-reverts inside this band"
+        },
+        {
+          "key": "cooldown_mins",
+          "label_zh": "防刷佣冷却间隔 (分钟)",
+          "label_en": "Anti-Churn Cooldown (mins)",
+          "type": "int",
+          "min": 10,
+          "max": 90,
+          "step": 5,
+          "default": 25,
+          "unit": "m",
+          "desc_zh": "两次套利建仓的最小时间间隔，严守反刷佣红线",
+          "desc_en": "Minimum cooldown between basis entries to prevent fee-churn"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "当主流币永续价格相对现货/跨所参考价偏离超过 45bps（扣除 15bps 摩擦仍有正期望）且绿灯时，反向套利入场。",
+          "stop_loss": "开仓即锁 1.5% 原生硬止损，若价差因极端单边继续走阔绝不硬扛。",
+          "profit_lock": "价差收敛至 8bps 以内自动平仓落袋，浮盈达 +0.5% 即收紧至保本位。"
+        },
+        "en": {
+          "entry": "Fades perp-vs-reference basis dislocations above 45bps (net of 15bps friction) under green risk light.",
+          "stop_loss": "Enforces a tight 1.5% native hard stop so regime breaks never blow up mean-reversion legs.",
+          "profit_lock": "Takes profit once basis converges within 8bps and snaps stops to breakeven at +0.5% PnL."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:4a789363e2e21b1cd7dd08dabf1b60e6c863f8712c609875f1c60d9d1b90d710",
+      "canonical_ast_sha256": "ast:4f5bc30bbebba063fa40ece1884edde4a0811e0291b2dde929acf1289f9d0441"
+    },
+    {
+      "strategy_id": "01_overnight_ratchet_shield",
+      "file": "01_overnight_ratchet_shield.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "SHIELD_DIP_SNIPER",
+      "name_en": "Pure Overnight Crash Shield & Two-Phase Breakeven Ratchet",
+      "name_zh": "存量持仓纯防爆外骨骼（过夜保本棘轮）",
+      "summary_en": "Zero-entry overnight exoskeleton: attaches monotonic breakeven locks and red-light half-derisking to all open perp positions.",
+      "summary_zh": "零乱开仓纯守护：为账户现有合约持仓全天候挂载保本棘轮，遇黑天鹅红灯与极端尾险自动锁盈减险。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 2.0,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "tail_p05_trigger_pct",
+          "label_zh": "尾险收紧触发线 (%)",
+          "label_en": "Tail-Risk P05 Trigger (%)",
+          "type": "float",
+          "min": -14.0,
+          "max": -4.0,
+          "step": 0.5,
+          "default": -8.5,
+          "unit": "%",
+          "desc_zh": "5% 分位极端下行风险深于此值时立刻收紧止损",
+          "desc_en": "Tighten stops immediately once P05 downside tail breaches this threshold"
+        },
+        {
+          "key": "breakeven_min_pnl_pct",
+          "label_zh": "保本锁盈起步浮盈 (%)",
+          "label_en": "Breakeven Lock Min PnL (%)",
+          "type": "float",
+          "min": 0.15,
+          "max": 2.0,
+          "step": 0.05,
+          "default": 0.25,
+          "unit": "%",
+          "desc_zh": "触发风控警报且仓位浮盈超过此值时，立刻锁死保本止损",
+          "desc_en": "Minimum unrealized profit required to snap stop to breakeven under alert"
+        },
+        {
+          "key": "red_light_cut_loss_pct",
+          "label_zh": "红灯半仓减险线 (%)",
+          "label_en": "Red-Light Half-Cut Loss (%)",
+          "type": "float",
+          "min": -3.0,
+          "max": -0.5,
+          "step": 0.1,
+          "default": -1.2,
+          "unit": "%",
+          "desc_zh": "黑天鹅红灯亮起且持仓亏损超过此值时先砍一半仓位防穿仓",
+          "desc_en": "Cut 50% size when Sensum flips RED and unrealized loss breaches this mark"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "绝不替你乱开新仓，100% 专注守护你账户里已有的合约持仓。",
+          "stop_loss": "实时监测黑天鹅红灯与极端尾险，浮亏触发红灯立刻先砍半仓保命。",
+          "profit_lock": "只要仓位有浮盈且遭遇风险升温，毫秒级把止损推至保本位锁死利润。"
+        },
+        "en": {
+          "entry": "Zero autonomous entries; strictly protects existing open perp positions 24/7.",
+          "stop_loss": "Cuts 50% exposure immediately if Sensum flips RED while underwater past loss threshold.",
+          "profit_lock": "Snaps stops to breakeven on profitable positions the instant tail risk or alerts spike."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:bfeeba04de8d00f3cf9a91f068c34e3d89c9b020ca5f6e3d696a1c5a7dc3db61",
+      "canonical_ast_sha256": "ast:8f011f9b778760265dee21e160503eb777165872b885a2db48a8ec74b9c57d4e"
+    },
+    {
+      "strategy_id": "02_dip_ratchet_sniper",
+      "file": "02_dip_ratchet_sniper.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "SHIELD_DIP_SNIPER",
+      "name_en": "15m Sharp-Dip Sniper + Rapid Breakeven Ratchet",
+      "name_zh": "急跌接针低吸 + 保本棘轮狙击手",
+      "summary_en": "Snipes washed-out 15m major dips under Sensum GREEN light & P05 tail gate with instant atomic L1 stop + breakeven ratchet.",
+      "summary_zh": "在 Sensum 绿灯与尾险门禁下，精准捕捉主流币 15 分钟急跌插针低吸机会，成交即锁原生止损与保本棘轮。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 2.0,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "dip_threshold_15m_pct",
+          "label_zh": "15分钟急跌接针幅度 (%)",
+          "label_en": "15m Sharp-Dip Threshold (%)",
+          "type": "float",
+          "min": -3.0,
+          "max": -0.4,
+          "step": 0.1,
+          "default": -0.7,
+          "unit": "%",
+          "desc_zh": "主流币 15 分钟内急跌超过该幅度且无黑天鹅红灯时触发接针做多",
+          "desc_en": "Minimum 15-minute drop required to snipe a rebound on liquid majors"
+        },
+        {
+          "key": "max_leverage",
+          "label_zh": "最高杠杆上限 (x)",
+          "label_en": "Max Leverage (x)",
+          "type": "float",
+          "min": 1.0,
+          "max": 3.0,
+          "step": 0.5,
+          "default": 2.0,
+          "unit": "x",
+          "desc_zh": "单笔接针开仓允许使用的最高杠杆倍数",
+          "desc_en": "Maximum leverage permitted per dip-snipe entry"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "L1 原生硬止损 (%)",
+          "label_en": "Native L1 Hard Stop (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 3.5,
+          "step": 0.1,
+          "default": 1.8,
+          "unit": "%",
+          "desc_zh": "成交瞬间自动挂在交易所底层的不可撤硬止损距离",
+          "desc_en": "Atomic exchange-native hard stop attached on fill"
+        },
+        {
+          "key": "cooldown_mins",
+          "label_zh": "同币冷却时间 (分钟)",
+          "label_en": "Per-Coin Cooldown (mins)",
+          "type": "int",
+          "min": 10,
+          "max": 120,
+          "step": 5,
+          "default": 30,
+          "unit": "m",
+          "desc_zh": "防止单边阴跌中连续频繁接飞刀的最小冷却间隔",
+          "desc_en": "Minimum cooldown between entries on the same coin to prevent knife-catching"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "仅在 BTC/ETH/SOL/HYPE 15 分钟急跌插针且 Sensum 非红灯、尾险可控时小仓位低吸。",
+          "stop_loss": "开仓即锁 1.8% 交易所 L1 原生硬止损，同币 30 分钟冷却防连环接飞刀。",
+          "profit_lock": "反弹盈利后自动激活保本棘轮，若遇突发红灯立即把盈利仓止损推至成本线。"
+        },
+        "en": {
+          "entry": "Snipes liquid major 15m washout dips only when Sensum is not RED and tail risk is bounded.",
+          "stop_loss": "Enforces immediate 1.8% native L1 hard stop plus 30-minute per-coin anti-knife cooldown.",
+          "profit_lock": "Locks rebound profits via monotonic breakeven ratchet and tightens instantly on RED alerts."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:f3007017daa3dcfa4740cb9a31c0d1c097e0f6abee101fe1f07807fcf75132b1",
+      "canonical_ast_sha256": "ast:0820251492743f4171bac772c92a7614d6c744d631392b746586c4a5e8b0b126"
+    },
+    {
+      "strategy_id": "08_tiered_dip_grid_accumulator",
+      "file": "08_tiered_dip_grid_accumulator.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "SHIELD_DIP_SNIPER",
+      "name_en": "Multi-Tier Adaptive Dip Grid Accumulator",
+      "name_zh": "多梯队 Sensum 门控网格低吸",
+      "summary_en": "Accumulates in up to 3 spaced pullback tiers below rolling peak under GREEN light, hard-capped against martingale blowups.",
+      "summary_zh": "相对近期高点按梯队分批低吸（硬封顶 3 档绝不无限扛单），黄红灯自动停手，反弹达标即落袋重置。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 2.0,
+      "params_schema": [
+        {
+          "key": "tier_step_pct",
+          "label_zh": "网格梯队间距 (%)",
+          "label_en": "Grid Tier Step (%)",
+          "type": "float",
+          "min": 0.6,
+          "max": 4.0,
+          "step": 0.2,
+          "default": 1.4,
+          "unit": "%",
+          "desc_zh": "每较近期高点回撤一个阶梯才允许触发下一档低吸",
+          "desc_en": "Pullback distance from rolling peak required per grid tier"
+        },
+        {
+          "key": "max_tiers",
+          "label_zh": "最多分批档数",
+          "label_en": "Max Grid Tiers",
+          "type": "int",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "default": 3,
+          "unit": "档",
+          "desc_zh": "硬限制最大加仓次数，杜绝马丁格尔式无限补仓爆仓",
+          "desc_en": "Hard cap on accumulation legs to prevent martingale blowups"
+        },
+        {
+          "key": "take_profit_pct",
+          "label_zh": "反弹止盈目标 (%)",
+          "label_en": "Grid Rebound Take-Profit (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 5.0,
+          "step": 0.2,
+          "default": 1.6,
+          "unit": "%",
+          "desc_zh": "持仓反弹盈利达到该比例自动平仓落袋并重置网格",
+          "desc_en": "Take profit and reset grid ladder once rebound hits this target"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "相对近期高点每回撤 1.4% 分批低吸（最多 3 档），仅在 Sensum 绿灯且非黑天鹅时段触发。",
+          "stop_loss": "严格限制最多 3 档绝不无限扛单，每笔自带 2.0% 原生硬止损，黄红灯自动暂停加仓。",
+          "profit_lock": "反弹盈利达 +1.6% 自动止盈重置梯队，浮盈超 +0.7% 先推保本棘轮锁利。"
+        },
+        "en": {
+          "entry": "Accumulates in up to 3 spaced pullback tiers below rolling peak strictly under Sensum GREEN light.",
+          "stop_loss": "Hard-caps tier count (no martingale) with 2.0% native hard stops and instant pause on YELLOW/RED.",
+          "profit_lock": "Takes profit at +1.6% rebound and snaps breakeven ratchet once unrealized PnL clears +0.7%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:b3a453233921553055dc2192c26508e864b0f4d22b18134c63ff95c0dd2835fc",
+      "canonical_ast_sha256": "ast:6db052aa9c637da73ad5d8b7b32580f74da3c7a023eb5875e005569cb72e92e9"
+    },
+    {
+      "strategy_id": "09_vol_squeeze_breakout_shield",
+      "file": "09_vol_squeeze_breakout_shield.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "SHIELD_DIP_SNIPER",
+      "name_en": "Volatility Compression Breakout + Asymmetric Shield",
+      "name_zh": "波动率压缩突破 + 非对称紧止损护盾",
+      "summary_en": "Waits for realized volatility squeeze and enters directional expansion breakouts with tight 1.4% fakeout protection.",
+      "summary_zh": "耐心等待主流币波动率极致收敛蓄势后，在放量点火突破时顺势入场，配合 1.4% 紧止损严防假突破。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 2.0,
+      "hard_stop_pct_default": 1.4,
+      "params_schema": [
+        {
+          "key": "squeeze_vol_max_pct",
+          "label_zh": "缩量压缩波动上限 (%)",
+          "label_en": "Squeeze Realized Vol Cap (%)",
+          "type": "float",
+          "min": 0.15,
+          "max": 1.2,
+          "step": 0.05,
+          "default": 0.45,
+          "unit": "%",
+          "desc_zh": "前期窗口波动率收敛到此值以内，才确认蓄势压缩形态",
+          "desc_en": "Prior rolling return volatility must sit below this cap to confirm a squeeze"
+        },
+        {
+          "key": "breakout_impulse_pct",
+          "label_zh": "突破点火 5m 涨跌幅 (%)",
+          "label_en": "Breakout 5m Impulse (%)",
+          "type": "float",
+          "min": 0.4,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 0.85,
+          "unit": "%",
+          "desc_zh": "缩量后 5 分钟突破力度超过此值时顺势跟进",
+          "desc_en": "Minimum 5-minute expansion bar required to fire breakout entry"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "假突破硬止损 (%)",
+          "label_en": "Fakeout Hard Stop (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 1.4,
+          "unit": "%",
+          "desc_zh": "针对假突破迅速认赔离场的非对称紧止损",
+          "desc_en": "Tight asymmetric L1 stop to cut false breakouts immediately"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "等待主流币波动率极致收敛压缩后，在 5 分钟放量突破点火且 Sensum 绿灯时顺势入场。",
+          "stop_loss": "采用 1.4% 紧止损防范假突破回砸，遇红灯立即停止开仓并保护已有仓位。",
+          "profit_lock": "突破脱离成本区 +0.6% 即触发保本棘轮，防止盈利变亏损。"
+        },
+        "en": {
+          "entry": "Waits for rolling volatility compression then enters directional 5m expansion breakouts under GREEN light.",
+          "stop_loss": "Uses a tight 1.4% native stop to invalidate fakeouts immediately.",
+          "profit_lock": "Locks breakeven ratchet once post-breakout PnL exceeds +0.6%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:555e126c07d1fb2ee5a3c18ef48fd012647da73278d7dc16d8f8b774227dc21b",
+      "canonical_ast_sha256": "ast:860c102dd73ba89abcfb088fa8176719185e6a7da5a6cee129031a3926b92363"
+    },
+    {
+      "strategy_id": "10_drawdown_tiered_protector",
+      "file": "10_drawdown_tiered_protector.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "SHIELD_DIP_SNIPER",
+      "name_en": "Portfolio Drawdown 3-Tier De-Risking Protector",
+      "name_zh": "趋势回撤三档分级减仓保底护盾",
+      "summary_en": "Zero-entry portfolio guardian executing 3 progressive defense tiers (-1.5% lock -> -2.75% trim 40% -> -4.0% flat).",
+      "summary_zh": "纯防守型组合保镖：按日内回撤三档梯度自动锁盈、削减弱腿敞口乃至全平保底，守住本金生命线。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.5,
+      "params_schema": [
+        {
+          "key": "tier1_dd_pct",
+          "label_zh": "一级预警回撤线 (%)",
+          "label_en": "Tier-1 Tighten Drawdown (%)",
+          "type": "float",
+          "min": -3.0,
+          "max": -0.5,
+          "step": 0.25,
+          "default": -1.5,
+          "unit": "%",
+          "desc_zh": "当日回撤触及此值时，所有盈利仓自动推保本止损",
+          "desc_en": "Tighten all profitable stops to breakeven once daily drawdown hits Tier 1"
+        },
+        {
+          "key": "tier2_dd_pct",
+          "label_zh": "二级半仓减险线 (%)",
+          "label_en": "Tier-2 Trim Drawdown (%)",
+          "type": "float",
+          "min": -5.0,
+          "max": -1.5,
+          "step": 0.25,
+          "default": -2.75,
+          "unit": "%",
+          "desc_zh": "当日回撤触及此值时，对亏损仓位自动削减 40% 风险敞口",
+          "desc_en": "Trim 40% notional on underwater positions once daily drawdown hits Tier 2"
+        },
+        {
+          "key": "tier3_flat_dd_pct",
+          "label_zh": "三级全平保底线 (%)",
+          "label_en": "Tier-3 Full-Flat Drawdown (%)",
+          "type": "float",
+          "min": -8.0,
+          "max": -2.5,
+          "step": 0.5,
+          "default": -4.0,
+          "unit": "%",
+          "desc_zh": "当日回撤逼近此红线时全仓平掉离场，守住本金生命线",
+          "desc_en": "Flatten all perp positions cleanly before daily loss breaches this hard floor"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "纯防御型组合保镖，绝不主动开仓，全天候监控账户总回撤与 CVaR 极端风险。",
+          "stop_loss": "按 -1.5%（锁盈）→ -2.75%（砍 40% 亏损仓）→ -4.0%（全仓平掉）三档梯度减险，绝不拖到爆仓。",
+          "profit_lock": "当市场冲突熵或 CVaR 飙升时提前收紧所有浮盈持仓的止损线。"
+        },
+        "en": {
+          "entry": "Zero-entry portfolio guardian monitoring account drawdown, CVaR-95, and Sensum entropy.",
+          "stop_loss": "Executes 3 progressive tiers (-1.5% tighten -> -2.75% cut 40% losers -> -4.0% full flat).",
+          "profit_lock": "Preemptively locks profitable positions to breakeven whenever tail CVaR spikes."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:89405680222604ebd693b6a52556dc3b5851b1afc59e3e68c73173ac1411fb87",
+      "canonical_ast_sha256": "ast:e7cc0822e74792f57d35474ff0b64e9a5954c0ea45a8e9f00aca43e06f529d19"
+    },
+    {
+      "strategy_id": "11_multi_tf_ema_momentum",
+      "file": "11_multi_tf_ema_momentum.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "TREND_MOMENTUM",
+      "name_en": "Multi-Timeframe EMA Confluence Momentum",
+      "name_zh": "多周期均线共振动量趋势策略",
+      "summary_en": "Aligns fast/slow EMA separation with 5m and 15m directional slope under low spread and GREEN risk light.",
+      "summary_zh": "快慢均线开口清晰且 5m/15m 方向共振时顺势入场，均线反转即果断平仓，过滤横盘磨损。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 2.0,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "min_slope_15m_pct",
+          "label_zh": "15m 趋势共振最低斜率 (%)",
+          "label_en": "Min 15m Trend Slope (%)",
+          "type": "float",
+          "min": 0.3,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 0.65,
+          "unit": "%",
+          "desc_zh": "15 分钟趋势涨幅/跌幅超过此值且快慢均线多空排列才顺势进场",
+          "desc_en": "Minimum 15m directional slope aligned with fast/slow EMA to enter"
+        },
+        {
+          "key": "ema_gap_bps",
+          "label_zh": "快慢均线最小开口 (bps)",
+          "label_en": "Min Fast/Slow EMA Spread (bps)",
+          "type": "float",
+          "min": 5.0,
+          "max": 60.0,
+          "step": 5.0,
+          "default": 15.0,
+          "unit": "bps",
+          "desc_zh": "过滤横盘均线粘合假信号，仅在趋势开口清晰时入场",
+          "desc_en": "Minimum fast-vs-slow EMA separation to filter choppy markets"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "趋势止损距离 (%)",
+          "label_en": "Trend Hard Stop (%)",
+          "type": "float",
+          "min": 1.0,
+          "max": 3.5,
+          "step": 0.2,
+          "default": 1.8,
+          "unit": "%",
+          "desc_zh": "单笔趋势仓位的交易所底层硬止损比例",
+          "desc_en": "Native L1 stop distance on every trend position"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "快慢均线开口超 15bps 且 5m/15m 方向同频共振、无 Sensum 红灯时顺势追击趋势。",
+          "stop_loss": "开仓即锁 1.8% 原生硬止损，均线拐头死叉/金叉反转时立刻平仓离场。",
+          "profit_lock": "趋势走出 +0.9% 以上浮盈后，自动启动保本棘轮锁住波段利润。"
+        },
+        "en": {
+          "entry": "Enters trends only when fast/slow EMA spread exceeds 15bps and 5m/15m slopes agree under GREEN light.",
+          "stop_loss": "Attaches 1.8% native hard stop and exits cleanly upon EMA cross reversal.",
+          "profit_lock": "Locks trend gains via breakeven ratchet once unrealized PnL clears +0.9%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:b0fe609d35299e4442a99e848dd1957cf65799459f12f6fe18b236ca044e277d",
+      "canonical_ast_sha256": "ast:d086874358eaf823e0202ca10b3a408a8567361c48b567ffde08fd79cefa1b09"
+    },
+    {
+      "strategy_id": "12_breakout_trailing_ratchet",
+      "file": "12_breakout_trailing_ratchet.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "TREND_MOMENTUM",
+      "name_en": "Donchian Channel Breakout + Trailing Ratchet",
+      "name_zh": "箱体突破追踪止盈棘轮策略",
+      "summary_en": "Enters liquid rolling channel breakouts clearing a 15bps buffer and trails profits upward monotonically.",
+      "summary_zh": "监控滚动箱体上下沿有效突破，过滤假毛刺后顺势追击，盈利脱离成本区自动开启单向追踪锁盈。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 2.0,
+      "hard_stop_pct_default": 1.6,
+      "params_schema": [
+        {
+          "key": "channel_lookback",
+          "label_zh": "通道回看窗口 (K线数)",
+          "label_en": "Channel Lookback Window",
+          "type": "int",
+          "min": 3,
+          "max": 20,
+          "step": 1,
+          "default": 5,
+          "unit": "bars",
+          "desc_zh": "计算近期箱体最高/最低点的滚动窗口长度",
+          "desc_en": "Number of prior ticks defining the Donchian high/low breakout channel"
+        },
+        {
+          "key": "breakout_buffer_bps",
+          "label_zh": "突破确认缓冲 (bps)",
+          "label_en": "Breakout Buffer (bps)",
+          "type": "float",
+          "min": 5.0,
+          "max": 50.0,
+          "step": 5.0,
+          "default": 15.0,
+          "unit": "bps",
+          "desc_zh": "价格站上通道上沿/跌破下沿超过此缓冲才确认真突破",
+          "desc_en": "Minimum basis-point clearance beyond channel band to filter noise"
+        },
+        {
+          "key": "trail_trigger_pct",
+          "label_zh": "追踪棘轮锁盈线 (%)",
+          "label_en": "Trailing Ratchet Trigger (%)",
+          "type": "float",
+          "min": 0.4,
+          "max": 3.0,
+          "step": 0.1,
+          "default": 0.8,
+          "unit": "%",
+          "desc_zh": "突破后浮盈达到此比例立刻收紧止损锁住利润",
+          "desc_en": "Unrealized gain threshold to activate monotonic stop tightening"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "监控主流币滚动箱体上下沿，价格有效突破并超出 15bps 缓冲且无红灯时顺势突破进场。",
+          "stop_loss": "开仓即锁 1.6% 原生硬止损，若跌回箱体中轴且浮亏则提前撤退。",
+          "profit_lock": "盈利达 +0.8% 后单向推进追踪止盈棘轮，让趋势利润奔跑且守住回撤。"
+        },
+        "en": {
+          "entry": "Enters Donchian channel breakouts clearing a 15bps buffer under green risk light.",
+          "stop_loss": "Enforces a 1.6% native stop and exits early if price fails back inside the channel midpoint.",
+          "profit_lock": "Engages monotonic trailing stop tightening once breakout gains reach +0.8%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:f55ae6d9a47b7590c8db40abd55eef9da97a37a8e94e013c9cb4470b9d839e65",
+      "canonical_ast_sha256": "ast:9efa218b2de69688cfc2b4173944580a606123642f73e2705377d2b34d602002"
+    },
+    {
+      "strategy_id": "13_relative_strength_pairs",
+      "file": "13_relative_strength_pairs.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "TREND_MOMENTUM",
+      "name_en": "Major Relative-Strength Long/Short Rotation Pairs",
+      "name_zh": "主流币强弱轮动多空配对（低 Beta）",
+      "summary_en": "Ranks majors cross-sectionally and pairs equal-notional LONG leader vs SHORT laggard to harvest alpha with muted beta.",
+      "summary_zh": "对主流币实时强弱打分，分化度达标时等额做多最强领涨、做空最弱滞涨，剥离大盘波动吃 Alpha 差。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "min_dispersion_pct",
+          "label_zh": "强弱轮动最小分化度 (%)",
+          "label_en": "Min Leader-Laggard Spread (%)",
+          "type": "float",
+          "min": 0.6,
+          "max": 5.0,
+          "step": 0.2,
+          "default": 1.5,
+          "unit": "%",
+          "desc_zh": "最强领涨币与最弱滞涨币的综合强弱差超过此值才建配对仓",
+          "desc_en": "Minimum composite return gap between strongest and weakest major to enter pair"
+        },
+        {
+          "key": "pair_leg_alloc_pct",
+          "label_zh": "单腿配对仓位占比 (%)",
+          "label_en": "Per-Leg Pair Allocation (%)",
+          "type": "float",
+          "min": 8.0,
+          "max": 30.0,
+          "step": 2.0,
+          "default": 15.0,
+          "unit": "%",
+          "desc_zh": "多强腿与空弱腿各自占用的净值比例，保持双边等额中性",
+          "desc_en": "Equal equity fraction assigned to each side of the long/short pair"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "单腿硬止损 (%)",
+          "label_en": "Per-Leg Hard Stop (%)",
+          "type": "float",
+          "min": 1.0,
+          "max": 3.0,
+          "step": 0.2,
+          "default": 1.8,
+          "unit": "%",
+          "desc_zh": "防止单边黑天鹅造成配对腿脱钩的底层硬止损",
+          "desc_en": "Per-leg native L1 stop preventing pair divergence blowups"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "实时对 BTC/ETH/SOL/HYPE 做横截面强弱打分，当强弱分化超 1.5% 且绿灯时，等额做多最强、做空最弱。",
+          "stop_loss": "双腿均锁 1.5x 低杠杆与 1.8% 原生硬止损，强弱关系逆转立即双向平仓。",
+          "profit_lock": "配对任一腿浮盈超 +0.8% 自动推保本止损，剥离大盘涨跌稳吃 Alpha 差。"
+        },
+        "en": {
+          "entry": "Ranks majors cross-sectionally and pairs equal-notional LONG leader vs SHORT laggard above 1.5% dispersion.",
+          "stop_loss": "Caps both legs at 1.5x with 1.8% native stops and unwinds immediately if ranking flips.",
+          "profit_lock": "Locks profitable legs to breakeven at +0.8% while suppressing broad market beta."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:704f9c9512ea17d2e4ed6fe3b2e24e24153fce76364afaa72193d92bcd5304a5",
+      "canonical_ast_sha256": "ast:62f0efc5ad7a735cc4ebc42dbaa7fa18f9b47e01b2f49b3c8218a56c05ee036e"
+    },
+    {
+      "strategy_id": "14_oi_momentum_surge_rider",
+      "file": "14_oi_momentum_surge_rider.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "TREND_MOMENTUM",
+      "name_en": "Open-Interest & Price Momentum Surge Rider",
+      "name_zh": "量价与持仓量(OI)异动顺势追击",
+      "summary_en": "Rides fresh institutional flow when OI expansion confirms 5m impulse while rejecting crowded funding setups.",
+      "summary_zh": "捕捉合约未平仓量（OI）同步放大叠加价格突破的机构资金流，自动剔除费率拥挤的散户追高陷阱。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.6,
+      "params_schema": [
+        {
+          "key": "min_oi_growth_pct",
+          "label_zh": "持仓量(OI)单步增幅 (%)",
+          "label_en": "Min OI Expansion (%)",
+          "type": "float",
+          "min": 0.5,
+          "max": 8.0,
+          "step": 0.5,
+          "default": 1.5,
+          "unit": "%",
+          "desc_zh": "合约未平仓量同步放大超过此值才确认真资金进场而非空头回补",
+          "desc_en": "Minimum open-interest expansion confirming fresh directional capital"
+        },
+        {
+          "key": "min_price_impulse_pct",
+          "label_zh": "量价点火 5m 涨跌幅 (%)",
+          "label_en": "Min 5m Price Impulse (%)",
+          "type": "float",
+          "min": 0.3,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 0.65,
+          "unit": "%",
+          "desc_zh": "与 OI 放大共振的最小 5 分钟价格推力",
+          "desc_en": "Minimum 5-minute price move accompanying OI expansion"
+        },
+        {
+          "key": "max_funding_crowding_pct",
+          "label_zh": "拥挤资金费率红线 (%)",
+          "label_en": "Max Crowded Funding APY (%)",
+          "type": "float",
+          "min": 20.0,
+          "max": 120.0,
+          "step": 5.0,
+          "default": 45.0,
+          "unit": "%",
+          "desc_zh": "资金费率过热拥挤时拒绝追高/杀跌，避免接最后一棒",
+          "desc_en": "Reject entries when annualized funding exceeds this crowding ceiling"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "当合约持仓量（OI）突然放大超 1.5% 且价格同步突破、资金费率尚未过热、无红灯时顺势追击机构流。",
+          "stop_loss": "开仓即锁 1.6% 原生硬止损，若资金费率过热反噬或 Sensum 变红立刻防守。",
+          "profit_lock": "冲高浮盈超 +0.75% 自动把止损推进保本位，吃下主升浪不吐回。"
+        },
+        "en": {
+          "entry": "Rides institutional flow when open interest expands >=1.5% alongside 5m impulse with uncrowded funding.",
+          "stop_loss": "Enforces 1.6% native hard stop and refuses crowded retail chase setups.",
+          "profit_lock": "Locks breakeven stop once unrealized PnL clears +0.75%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:c765206cb1b5fcf6e6cb6651caece6ee35e3f8efd1d102b6d3cd662f2b9bd8a3",
+      "canonical_ast_sha256": "ast:3f076992a74b787782ec1220050c3245c5ef946ff72b2cb6d46426c97726f35b"
+    },
+    {
+      "strategy_id": "15_base_us_equity_open_momentum",
+      "file": "15_base_us_equity_open_momentum.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "TREND_MOMENTUM",
+      "name_en": "Base On-Chain US Stocks (NVDAc/TSLAc) Open-Session Momentum",
+      "name_zh": "Base 链上美股（NVDAc/TSLAc）开盘动量策略",
+      "summary_en": "Activates during New York open liquidity window for tokenized US equities, gated by Sensum SEC/catalyst risk light.",
+      "summary_zh": "专为链上美股设计：仅在美股高流动性开盘窗口捕捉 NVDA/TSLA/AAPL/MSTR 顺势动量，严格受 Sensum 风险灯把关。",
+      "symbols": [
+        "NVDA",
+        "TSLA",
+        "AAPL",
+        "MSTR",
+        "NVDAC",
+        "TSLAC",
+        "AAPLC"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.5,
+      "params_schema": [
+        {
+          "key": "open_momentum_pct",
+          "label_zh": "美股开盘动量阈值 (%)",
+          "label_en": "NY Open Momentum Threshold (%)",
+          "type": "float",
+          "min": 0.4,
+          "max": 3.5,
+          "step": 0.1,
+          "default": 0.9,
+          "unit": "%",
+          "desc_zh": "美股开盘窗口内 15 分钟涨跌幅超过此值且 SEC/Sensum 绿灯才顺势入场",
+          "desc_en": "Minimum 15m directional impulse during NY open window to enter"
+        },
+        {
+          "key": "max_spread_bps",
+          "label_zh": "美股链上滑点上限 (bps)",
+          "label_en": "Max Equity Spread (bps)",
+          "type": "float",
+          "min": 2.0,
+          "max": 25.0,
+          "step": 1.0,
+          "default": 10.0,
+          "unit": "bps",
+          "desc_zh": "盘前/盘后深度不足、点差过宽时自动观望不成交",
+          "desc_en": "Avoid thin off-hours books whenever spread exceeds this cap"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "美股标的硬止损 (%)",
+          "label_en": "Equity Hard Stop (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 3.5,
+          "step": 0.1,
+          "default": 1.5,
+          "unit": "%",
+          "desc_zh": "防范财报/宏观突袭反转的原生硬止损线",
+          "desc_en": "Native L1 hard stop guarding against earnings or headline whipsaws"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "仅在美股高流动性开盘窗口（UTC 13:30–16:30）捕捉 NVDA/TSLA/AAPL/MSTR 顺势动量，严格受 Sensum SEC 风险灯把关。",
+          "stop_loss": "点差超 10bps 拒单，每笔严格 1.5x 低杠杆并挂载 1.5% 原生硬止损。",
+          "profit_lock": "开盘冲出 +0.8% 浮盈立即推进保本棘轮，尾盘流动性回落自动收紧防守。"
+        },
+        "en": {
+          "entry": "Captures NVDA/TSLA/AAPL/MSTR opening-session momentum (UTC 13:30-16:30) gated by Sensum SEC light.",
+          "stop_loss": "Skips wide spreads (>10bps) and enforces 1.5x max leverage with a 1.5% native hard stop.",
+          "profit_lock": "Locks gains at +0.8% via breakeven ratchet and tightens stops as session liquidity fades."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:0e3de0b3f45416a0b732e9e3e99723fe011c8c92cc417335c1396dfd03f84c05",
+      "canonical_ast_sha256": "ast:b52bc74e048b67e8bb42423f2b64b5764280a93d9f005322a11e64c390c9641d"
+    },
+    {
+      "strategy_id": "05_poly_news_hedge_bot",
+      "file": "05_poly_news_hedge_bot.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "EVENT_PREDICTION",
+      "name_en": "Sensum Catalyst & Polymarket Lead-Lag Binary Hedger",
+      "name_zh": "重大催化剂与预测市场二元对冲狙击",
+      "summary_en": "Reacts to sharp 5m probability jumps on $100k+ Polymarket contracts verified by Sensum to hedge linked perps.",
+      "summary_zh": "监控高流动性预测市场赔率剧烈跳变并经 Sensum 事实核验，快速建立低杠杆关联永续对冲腿。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.8,
+      "params_schema": [
+        {
+          "key": "odds_jump_threshold_pct",
+          "label_zh": "5分钟赔率跳变阈值 (%)",
+          "label_en": "5m Odds Jump Threshold (%)",
+          "type": "float",
+          "min": 6.0,
+          "max": 35.0,
+          "step": 1.0,
+          "default": 15.0,
+          "unit": "%",
+          "desc_zh": "高流动性预测盘 5 分钟内胜率跳变超过此值时触发催化对冲",
+          "desc_en": "Minimum 5-minute probability shift on liquid markets to trigger a catalyst hedge"
+        },
+        {
+          "key": "min_liquidity_usd",
+          "label_zh": "最低盘口流动性 ($)",
+          "label_en": "Min Market Liquidity ($)",
+          "type": "float",
+          "min": 50000.0,
+          "max": 1000000.0,
+          "step": 25000.0,
+          "default": 100000.0,
+          "unit": "USD",
+          "desc_zh": "过滤低深度假盘口操控，仅跟踪真实资金定价的事件市场",
+          "desc_en": "Filter thin manipulated markets by enforcing a strict liquidity floor"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "对冲单硬止损 (%)",
+          "label_en": "Hedge Hard Stop (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 3.0,
+          "step": 0.2,
+          "default": 1.8,
+          "unit": "%",
+          "desc_zh": "事件反转或假新闻证伪时的原生底层止损保护",
+          "desc_en": "Native L1 stop protecting against sudden rumor reversals"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "监控流动性超 10 万美元的预测市场，5 分钟赔率剧烈跳变并经 Sensum 核验后，顺向对冲关联主流币。",
+          "stop_loss": "严格限制 1.5x 低杠杆并附带 1.8% 原生硬止损，防止假消息反转造成大亏。",
+          "profit_lock": "当预测盘赔率回吐或 Sensum 信号反转时，迅速锁盈或平仓退出。"
+        },
+        "en": {
+          "entry": "Monitors liquid ($100k+) Polymarket contracts for sharp 5m odds shocks verified by Sensum to hedge linked perps.",
+          "stop_loss": "Caps leverage at 1.5x with an immediate 1.8% native stop against headline whipsaws.",
+          "profit_lock": "Locks gains via breakeven ratchet or exits cleanly if event odds mean-revert."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:a7877a92b6828643ab5b913dbf2b0691333c80f39ea86f54d681cd5c4a52d823",
+      "canonical_ast_sha256": "ast:4213044bb5588e35d0472fa82c8cadae6fe7df9effd27722c938f1167dff1e4b"
+    },
+    {
+      "strategy_id": "16_polymarket_ev_kelly_sniper",
+      "file": "16_polymarket_ev_kelly_sniper.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "EVENT_PREDICTION",
+      "name_en": "Polymarket Mispricing EV & 0.25x Kelly Sniper",
+      "name_zh": "Polymarket 定价错位套利 + 0.25x 凯利算仓",
+      "summary_en": "Identifies cross-market EV dislocations between liquid prediction odds and lagging perps, sized with 0.25x Kelly cap.",
+      "summary_zh": "捕捉预测市场与永续合约间的定价错位边际，经冲突熵过滤后用四分之一凯利公式严格控仓。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.6,
+      "params_schema": [
+        {
+          "key": "min_ev_edge_pct",
+          "label_zh": "最低错价期望边际 (%)",
+          "label_en": "Min EV Dislocation Edge (%)",
+          "type": "float",
+          "min": 4.0,
+          "max": 25.0,
+          "step": 1.0,
+          "default": 8.0,
+          "unit": "%",
+          "desc_zh": "估算公允概率相对预测盘隐含赔率的净优势超过此值才下注/对冲",
+          "desc_en": "Minimum estimated probability edge over market odds required to trade"
+        },
+        {
+          "key": "kelly_fraction",
+          "label_zh": "凯利仓位保守系数",
+          "label_en": "Fractional Kelly Multiplier",
+          "type": "float",
+          "min": 0.1,
+          "max": 0.4,
+          "step": 0.05,
+          "default": 0.25,
+          "unit": "x",
+          "desc_zh": "默认采用 0.25x 四分之一凯利公式严格控仓，杜绝赌徒破产",
+          "desc_en": "Fractional Kelly sizing cap (0.25x default) preventing over-betting"
+        },
+        {
+          "key": "max_entropy",
+          "label_zh": "最高容忍消息冲突熵",
+          "label_en": "Max Sensum Conflict Entropy",
+          "type": "float",
+          "min": 0.25,
+          "max": 0.8,
+          "step": 0.05,
+          "default": 0.55,
+          "unit": "H",
+          "desc_zh": "当全网消息真假高度冲突时拒单，只做高确定性事件错价",
+          "desc_en": "Skip setups when Sensum conflict entropy signals noisy unverified rumors"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "扫描高流动性预测市场与关联永续合约的定价错位，经 Sensum 冲突熵过滤后用 0.25x 凯利公式精准算仓。",
+          "stop_loss": "单笔严格上限净值 20% 与 1.5x 低杠杆，成交即锁 1.6% 原生硬止损。",
+          "profit_lock": "赔率回归公允区或浮盈超 +0.8% 即刻推进保本棘轮锁利。"
+        },
+        "en": {
+          "entry": "Identifies EV mispricings between liquid Polymarket odds and linked perps, sized via 0.25x Kelly.",
+          "stop_loss": "Caps notional at 20% equity and 1.5x leverage with a 1.6% native L1 stop.",
+          "profit_lock": "Locks breakeven stop once dislocation narrows or PnL hits +0.8%."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:87077ffa35bb1cab33cc8a2453e1d5062d06d584efe4a1545e91bafbeece9d89",
+      "canonical_ast_sha256": "ast:bf0c39f596d2f1ccb49472dc0ebf419fa857b72cfa7210b8ddff61219a422774"
+    },
+    {
+      "strategy_id": "17_macro_event_vol_defender",
+      "file": "17_macro_event_vol_defender.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "EVENT_PREDICTION",
+      "name_en": "Pre/Post-Macro Event (FOMC/CPI) Volatility Defender",
+      "name_zh": "宏观大事件（FOMC/CPI）前后波动率防守盾",
+      "summary_en": "Pure macro-event guardian that locks profitable stops and trims over-leveraged positions ahead of binary headline whipsaws.",
+      "summary_zh": "不赌 CPI/FOMC 涨跌方向，当冲突熵或事件赔率剧烈异动时提前锁盈并自动降杠杆防上下插针双杀。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.25,
+      "hard_stop_pct_default": 1.5,
+      "params_schema": [
+        {
+          "key": "entropy_defense_threshold",
+          "label_zh": "宏观冲突熵警戒线",
+          "label_en": "Macro Entropy Alert Level",
+          "type": "float",
+          "min": 0.4,
+          "max": 0.9,
+          "step": 0.05,
+          "default": 0.65,
+          "unit": "H",
+          "desc_zh": "宏观数据发布前后消息冲突熵突破此线，提前进入防守模式",
+          "desc_en": "Switch portfolio into macro defense whenever conflict entropy exceeds this mark"
+        },
+        {
+          "key": "pre_event_trim_pct",
+          "label_zh": "大事件前自动减仓比例 (%)",
+          "label_en": "Pre-Event Leverage Trim (%)",
+          "type": "float",
+          "min": 20.0,
+          "max": 80.0,
+          "step": 10.0,
+          "default": 50.0,
+          "unit": "%",
+          "desc_zh": "检测到重磅宏观冲击且账户杠杆偏高时自动削减的仓位比例",
+          "desc_en": "Fraction of high-leverage exposure trimmed ahead of binary macro volatility"
+        },
+        {
+          "key": "max_event_leverage",
+          "label_zh": "事件窗口最高容忍杠杆 (x)",
+          "label_en": "Max Event-Window Leverage (x)",
+          "type": "float",
+          "min": 1.0,
+          "max": 2.5,
+          "step": 0.25,
+          "default": 1.25,
+          "unit": "x",
+          "desc_zh": "事件窗口内持仓杠杆超过此值将自动减仓防双杀插针",
+          "desc_en": "Positions exceeding this leverage during macro alerts are automatically trimmed"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "宏观事件防双杀护盾，不赌 CPI/FOMC 方向，专注保护存量持仓不被上下插针扫损。",
+          "stop_loss": "当消息冲突熵突破 0.65 或预测盘剧烈异动时，自动将高杠杆仓位先减半至安全区间。",
+          "profit_lock": "事件公布前把所有浮盈持仓的止损立刻锁死在保本线，守住已有战果。"
+        },
+        "en": {
+          "entry": "Pure macro-volatility shield that refuses to gamble on binary CPI/FOMC prints.",
+          "stop_loss": "Trims over-leveraged positions by 50% when Sensum entropy or macro odds turbulence spikes.",
+          "profit_lock": "Snaps every profitable open position to breakeven ahead of headline whipsaws."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:8542555602f96580e3c03329d41001f673bbe88fe378e3f9bdea2cbc40f59acc",
+      "canonical_ast_sha256": "ast:518ea1bec5a849612d5510d15d4834b36d4facacfdf80122516f056b23e03b9d"
+    },
+    {
+      "strategy_id": "18_whale_flow_filter_follower",
+      "file": "18_whale_flow_filter_follower.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "EVENT_PREDICTION",
+      "name_en": "Smart-Money / Whale Flow Anti-Trap Follower",
+      "name_zh": "链上巨鲸与聪明钱异动防诱多跟随",
+      "summary_en": "Follows verified $1M+ smart-money netflow while filtering out crowded stop-hunt traps via Sensum conflict entropy.",
+      "summary_zh": "跟随百万美元级聪明钱净流向，叠加冲突熵与资金费率防诱多过滤，拒绝给主力接盘。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "MEDIUM",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.6,
+      "params_schema": [
+        {
+          "key": "min_whale_netflow_usd",
+          "label_zh": "巨鲸净流入触发线 ($)",
+          "label_en": "Min Whale Netflow ($)",
+          "type": "float",
+          "min": 250000.0,
+          "max": 10000000.0,
+          "step": 250000.0,
+          "default": 1000000.0,
+          "unit": "USD",
+          "desc_zh": "聪明钱单窗口净流入/流出超过此规模才判定为真主力动向",
+          "desc_en": "Minimum smart-money netflow size required to validate institutional flow"
+        },
+        {
+          "key": "anti_trap_entropy_cap",
+          "label_zh": "防诱多冲突熵上限",
+          "label_en": "Anti-Trap Entropy Ceiling",
+          "type": "float",
+          "min": 0.25,
+          "max": 0.75,
+          "step": 0.05,
+          "default": 0.5,
+          "unit": "H",
+          "desc_zh": "过滤拉高出货与假消息诱多陷阱，熵值过高坚决不跟",
+          "desc_en": "Reject whale-follow entries when Sensum entropy flags potential stop-hunt traps"
+        },
+        {
+          "key": "hard_stop_pct",
+          "label_zh": "跟鲸硬止损 (%)",
+          "label_en": "Whale-Follow Hard Stop (%)",
+          "type": "float",
+          "min": 0.8,
+          "max": 3.0,
+          "step": 0.2,
+          "default": 1.6,
+          "unit": "%",
+          "desc_zh": "巨鲸反手砸盘时的交易所底层硬止损保护",
+          "desc_en": "Native L1 stop protecting against sudden whale reversals"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "跟踪单窗口超 100 万美元的链上巨鲸/聪明钱净流向，叠加 Sensum 防诱多过滤后顺向跟进。",
+          "stop_loss": "若资金费率已极度拥挤或冲突熵超 0.5 坚决拒单，入场即锁 1.6% 原生硬止损。",
+          "profit_lock": "跟对波段盈利达 +0.85% 自动把止损推进保本位，防巨鲸反手收割。"
+        },
+        "en": {
+          "entry": "Follows verified $1M+ smart-money netflow filtered by Sensum anti-trap entropy and funding gates.",
+          "stop_loss": "Skips crowded trap setups and attaches an atomic 1.6% native L1 stop on every entry.",
+          "profit_lock": "Locks gains at +0.85% via breakeven ratchet so whale reversals never erase profit."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:991468f4a8330178496e69bfb0f46c6110f3424fbeb18794685e273f49740a0e",
+      "canonical_ast_sha256": "ast:a511c3052042e44c9501a7cc163cfe15f396dd8a008bc0cec4c7386a470c6bbc"
+    },
+    {
+      "strategy_id": "19_combo_correlation_guard",
+      "file": "19_combo_correlation_guard.py",
+      "tier": "OPEN_MIT",
+      "license": "MIT",
+      "category": "EVENT_PREDICTION",
+      "name_en": "Multi-Leg Combo & Correlated Cluster Concentration Guard",
+      "name_zh": "多腿组合相关性排雷与集中度护盾",
+      "summary_en": "Audits hidden same-direction correlation traps across stacked perp and event-linked legs, trimming highest-tail risk first.",
+      "summary_zh": "专查“看似分散、实则同涨同跌”的多腿堆叠陷阱，超限时优先削减尾险最脆弱腿并同步收紧整组止损。",
+      "symbols": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "risk_level": "LOW",
+      "max_leverage_default": 1.5,
+      "hard_stop_pct_default": 1.5,
+      "params_schema": [
+        {
+          "key": "max_cluster_notional_x",
+          "label_zh": "同向高相关敞口上限 (倍净值)",
+          "label_en": "Max Correlated Cluster Exposure (x Equity)",
+          "type": "float",
+          "min": 0.8,
+          "max": 2.5,
+          "step": 0.1,
+          "default": 1.4,
+          "unit": "x",
+          "desc_zh": "同方向高相关币种合计名义仓位超过账户净值此倍数时自动降仓排雷",
+          "desc_en": "Trim correlated same-direction exposure whenever cluster notional exceeds this equity multiple"
+        },
+        {
+          "key": "max_cluster_tail_p05_pct",
+          "label_zh": "组合尾险联合触发线 (%)",
+          "label_en": "Cluster Tail-Risk Trigger (%)",
+          "type": "float",
+          "min": -14.0,
+          "max": -5.0,
+          "step": 0.5,
+          "default": -8.0,
+          "unit": "%",
+          "desc_zh": "高相关组合平均 P05 尾险深于此值时立刻收紧全部止损",
+          "desc_en": "Tighten all cluster stops when average P05 downside tail breaches this floor"
+        },
+        {
+          "key": "trim_excess_pct",
+          "label_zh": "超限排雷单次减仓比例 (%)",
+          "label_en": "Overexposure Trim Fraction (%)",
+          "type": "float",
+          "min": 15.0,
+          "max": 60.0,
+          "step": 5.0,
+          "default": 35.0,
+          "unit": "%",
+          "desc_zh": "识别到同向堆叠陷阱时，对最脆弱腿单次削减的仓位比例",
+          "desc_en": "Fraction trimmed from the highest-tail leg when correlation concentration trips"
+        }
+      ],
+      "behavior_summary": {
+        "zh": {
+          "entry": "多腿组合相关性排雷卫士，不主动加杠杆开新仓，专查“看似分散、实则同涨同跌”的隐藏堆叠陷阱。",
+          "stop_loss": "当同向高相关币种总敞口超净值 1.4 倍且组合尾险升温时，优先削减尾险最大的弱腿 35%。",
+          "profit_lock": "当关联预测盘发生同向剧烈波动或红灯共振时，同步将整个相关性簇的盈利腿锁至保本位。"
+        },
+        "en": {
+          "entry": "Audits hidden same-direction correlation traps across stacked perp and event-linked clusters.",
+          "stop_loss": "Trims 35% off the highest-tail leg whenever correlated cluster exposure breaches 1.4x equity.",
+          "profit_lock": "Synchronously tightens stops across all correlated legs when cluster tail risk deepens."
+        }
+      },
+      "author_handle": "unitx-core",
+      "author_builder_code": "UNITX-CORE",
+      "l1_l2_l3_verified": true,
+      "code_sha256": "sha256:ac49c78923128c6ac0eed873c8811c231112414df34c61d8e66a5e386b8bdf1a",
+      "canonical_ast_sha256": "ast:eab6a4ed23ab59931099566b9238ed8f478cc6cc38e84b7bb4a689c0bf2028d5"
+    }
+  ]
+}

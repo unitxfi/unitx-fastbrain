@@ -1,0 +1,19 @@
+# Untrusted Sandbox Image — designed for hardened isolated container + --network=none + --read-only
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN pip install --no-cache-dir "numpy>=1.26,<3.0" \
+    && groupadd -g 65532 sandbox && useradd -u 65532 -g 65532 -s /usr/sbin/nologin sandbox \
+    && rm -rf /usr/local/bin/pip* /usr/local/lib/python3.11/site-packages/pip*
+
+WORKDIR /sandbox
+COPY unitx_sdk ./unitx_sdk
+COPY strategies ./strategies
+COPY fastbrain/sandbox_worker.py ./sandbox_worker.py
+
+RUN chown -R 65532:65532 /sandbox
+
+USER 65532:65532
+ENTRYPOINT ["python", "/sandbox/sandbox_worker.py"]
